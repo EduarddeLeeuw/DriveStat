@@ -3,6 +3,115 @@
 {% block title %}Drivestat Dashboard{% endblock %}
 
 {% block content %}
+    <form id="filter-form" method="get" class="m-0"></form>
     <h2>Welcome to DriveStat Dashboard!</h2>
     <p>Here you can find graphs that make your rides insightful</p>
+    <div class="card mb-4 d-inline-block mw-100">
+        <div class="card-body py-2 px-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                {% if vehicles %}
+                    <select form="filter-form" name="vehicle_id" class="form-select w-auto" onchange="this.form.submit()">
+                        {% for vehicle in vehicles %}
+                            <option value="{{ vehicle.id }}" {% if vehicle.id == selected_vehicle.id %}selected{% endif %}>
+                                {{ vehicle.model_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <a href="{% url 'index' %}" class="btn btn-primary" title="Add new vehicle">+</a>
+                <div class="vr mx-1"></div>
+                {% if selected_vehicle %}
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <select form="filter-form" name="period" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="year" {% if period == "year" %}selected{% endif %}>Year</option>
+                        <option value="month" {% if period == "month" %}selected{% endif %}>Month</option>
+                        <option value="week" {% if period == "week" %}selected{% endif %}>Week</option>
+                    </select>
+                    <select form="filter-form" name="view_mode" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="trip" {% if view_mode == "trip" %}selected{% endif %}>Trip</option>
+                        <option value="refuel" {% if view_mode == "refuel" %}selected{% endif %}>Refuel</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+            
+        </div>
+    </div>
+
+    {% if selected_vehicle %}
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Refueling GUI</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <!-- <h5 class="card-title">{{ view_mode }} Statistics</h5> -->
+                        <h5 class="card-title">{% if view_mode == "trip" %}Trip{% endif %}{% if view_mode == "refuel" %}Refuel{% endif %} Statistics</h5>
+                        
+                        {{ x_axis|json_script:"graph-labels" }}
+                        {{ y_axis|json_script:"graph-values" }}
+                        {{ view_mode|json_script:"view-mode" }}
+                        <canvas id="vehicle_graph"></canvas>
+                        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                        <script>
+                            const labels = JSON.parse(document.getElementById('graph-labels').textContent);
+                            const values = JSON.parse(document.getElementById('graph-values').textContent);
+                            const view_mode = JSON.parse(document.getElementById('view-mode').textContent);
+                            const ctx = document.getElementById('vehicle_graph');
+                            new Chart(ctx, {
+                                type: 'bar',
+                                data: {
+                                    labels: labels,
+                                    datasets: [{
+                                        label: view_mode,
+                                        data: values,
+                                        borderWidth: 2
+                                    }]
+                                }
+                            });
+                        </script>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Trip Calculator</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{% if period == "week" %}Weekly{% endif %}{% if period == "month" %}Monthly{% endif %}{% if period == "year" %}Yearly{% endif %} Statistics</h5>
+                        <p class="card-text text-muted">
+                            Total Average Fuel Consumption: {{ all_avg_consumption }}
+                            Selected Average Consumption: {{ selected_avg_consumption }}
+                            Total Distance: {{ total_distance }}
+                            Selected Distance: {{ selected_total_distance }}
+                            Total Cost: {{ total_cost }}
+                            Selected Cost: {{ selected_total_cost }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- {% for refuel in refuels %}
+            <tr>
+                <td>{{ refuel.date }}</td>
+                <td>{{ refuel.odo }} km</td>
+                <td>{{ refuel.quantity }}</td>
+                <td>€ {{ refuel.cost }}</td>
+            </tr>
+        {% endfor %} -->
+    {% else %}
+        <tr>You have no registered vehicles! Click <strong>+</strong> to add a vehicle</tr>
+    {% endif %}
+
 {% endblock %}

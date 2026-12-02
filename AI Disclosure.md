@@ -5,4 +5,5 @@
 * Reviewing various parts of the project
 * Bugs and error solving
 * Explanation of various techniques
+* Help with html layout
 
