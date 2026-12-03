@@ -114,6 +114,10 @@ def dashboard(request):
         x_axis = refuel_results[0]
         y_axis = refuel_results[1]
 
+    last_refuel = Refuel.objects.filter(vehicle=selected_vehicle).order_by('odo').last()
+    last_fuel_cost = 0
+    if last_refuel and last_refuel.quantity > 0:
+        last_fuel_cost = last_refuel.cost / last_refuel.quantity
     total_stats = get_period_stats(all_refuels, all_refuels)
     selected_stats = get_period_stats(all_refuels, selected_refuels)
     vehicle_data = {
@@ -129,5 +133,6 @@ def dashboard(request):
         'view_mode': view_mode,
         'x_axis': x_axis,
         'y_axis': y_axis,
+        'last_fuel_cost': last_fuel_cost,
     }
     return render(request, 'dashboard.html', vehicle_data)
