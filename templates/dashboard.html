@@ -18,7 +18,7 @@
                         {% endfor %}
                     </select>
                 {% endif %}
-                <a href="{% url 'index' %}" class="btn btn-primary" title="Add new vehicle">+</a>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVehicleModal" title="Add new vehicle">+</button>
                 <div class="vr mx-1"></div>
                 {% if selected_vehicle %}
                 <div class="d-flex flex-wrap align-items-center gap-3">
@@ -44,6 +44,11 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <h5 class="card-title">Refueling GUI</h5>
+                        <form method="post" action="?vehicle_id={{ selected_vehicle.id }}">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-primary">Save Refuel</button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -136,5 +141,33 @@
     {% else %}
         <tr>You have no registered vehicles! Click <strong>+</strong> to add a vehicle</tr>
     {% endif %}
+
+    <div class="modal fade" id="addVehicleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="{% url 'add_vehicle' %}">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5>Add a Vehicle</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        {% if vehicle_form.errors %}
+                        <script>
+                            document.addEventListener("DOMContentLoaded", function() {
+                                var errorView = new bootstrap.Modal(document.getElementById('addVehicleModal'));
+                                errorView.show();
+                            })
+                        </script>
+                        {% endif %}
+                        {{ vehicle_form.as_p }}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
 {% endblock %}

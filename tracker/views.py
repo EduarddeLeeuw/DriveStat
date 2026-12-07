@@ -8,6 +8,8 @@ from .serializers import VehicleSerializer
 from django.db.models import Sum, Avg, Count
 from django.db.models.functions import TruncWeek, TruncMonth, TruncYear
 from django.utils import timezone
+from .forms import RefuelForm, VehicleForm
+from django.shortcuts import redirect
 
 def get_period_stats(all_refuels, selected_refuels):
     if not selected_refuels.exists():
@@ -86,6 +88,7 @@ def home(request):
 @login_required
 def dashboard(request):
     vehicles = Vehicle.objects.filter(owner=request.user)
+    vehicle_form = VehicleForm()
     vehicle_id = request.GET.get('vehicle_id')
     period = request.GET.get('period') or 'year'
     view_mode = request.GET.get('view_mode') or 'trip'
@@ -114,6 +117,16 @@ def dashboard(request):
         x_axis = refuel_results[0]
         y_axis = refuel_results[1]
 
+    if request.method == 'POST' and selected_vehicle:
+        form=RefuelForm(request.POST)
+        if form.is_valid():
+            new_refuel = form.save(commit=False)
+            new_refuel.vehicle = selected_vehicle
+            new_refuel.save()
+            return redirect(f'/dashboard/?vehicle_id={selected_vehicle.id}')
+    else: form=RefuelForm()
+
+
     last_refuel = Refuel.objects.filter(vehicle=selected_vehicle).order_by('odo').last()
     last_fuel_cost = 0
     if last_refuel and last_refuel.quantity > 0:
@@ -134,5 +147,25 @@ def dashboard(request):
         'x_axis': x_axis,
         'y_axis': y_axis,
         'last_fuel_cost': last_fuel_cost,
+        'form': form,
+        'vehicle_form': vehicle_form,
     }
     return render(request, 'dashboard.html', vehicle_data)
+
+@login_required
+def add_vehicle(request):
+    if request.method == "POST":
+        form=VehicleForm(request.POST)
+        if form.is_valid():
+            new_vehicle = form.save(commit=False)
+            new_vehicle.owner = request.user
+            new_vehicle.save()
+            return redirect(f'/dashboard/?vehicle_id={new_vehicle.id}')
+        else:
+            vehicles = Vehicle.objects.filter(owner=request.user)
+            return render(request, 'dashboard.html', {
+                'vehicles': vehicles,
+                'vehicle_form': form,
+            })
+    else:
+        return redirect('dashboard')
