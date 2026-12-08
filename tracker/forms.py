@@ -13,12 +13,18 @@ class RefuelForm(forms.ModelForm):
         }
 
 class VehicleForm(forms.ModelForm):
+
+    year = forms.IntegerField(
+        min_value=1800,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': '1800'})
+    )
+
     class Meta:
         model = Vehicle
         fields = ['model_name', 'vehicle_type', 'year', 'engine_type']
         widgets = {
             'model_name': forms.TextInput(attrs={'class': 'form-control'}),
             'vehicle_type': forms.Select(attrs={'class': 'form-control'}),
-            'year': forms.NumberInput(attrs={'class': 'form-control', 'min': '1800'}),
+            'year': forms.NumberInput(attrs={'class': 'form-control'}),
             'engine_type': forms.Select(attrs={'class': 'form-control'}),
         }
