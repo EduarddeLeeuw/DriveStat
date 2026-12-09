@@ -6,4 +6,7 @@
 * Bugs and error solving
 * Explanation of various techniques
 * Help with html layout
+* Explanation with front-and back end connections
+* Assistance with Dockerisation
+* Help with actual server deployment
 
