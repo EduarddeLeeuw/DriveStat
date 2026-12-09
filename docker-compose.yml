@@ -1,0 +1,12 @@
+services:
+  drivestat:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - drivestat_data:/tracker/data
+    restart: unless-stopped
+
+volumes:
+  drivestat_data:
